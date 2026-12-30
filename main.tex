@@ -1,0 +1,1525 @@
+%compiler : XeLaTeX
+\documentclass[12pt,a4paper]{report}
+
+% ==========================
+% Packages
+% ==========================
+\usepackage{mdframed}
+\usepackage{xcolor}
+
+% Definition of the left sidebar frame environment (like the attached images)
+\newmdenv[
+topline=false,
+bottomline=false,
+rightline=false,
+leftline=true,
+linewidth=3pt,
+linecolor=black,
+innerleftmargin=12pt,
+innerrightmargin=0pt,
+innertopmargin=4pt,
+innerbottommargin=4pt,
+backgroundcolor=white,
+skipabove=6pt,
+skipbelow=6pt
+]{leftbarbox}
+% --- Fonts & Languages ---
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\usepackage[most]{tcolorbox}
+\usepackage{etoolbox}
+\usepackage{footmisc}
+\counterwithin*{footnote}{chapter}
+\usepackage{caption}
+% --- Layout ---
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{atbegshi}
+% --- Graphics ---
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, patterns, shapes.geometric, fadings}
+\usepackage{pgfornament}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+% --- Math ---
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% --- Tables ---
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{array}
+\usepackage{wrapfig}
+
+% --- Figures ---
+\usepackage{subcaption}
+\usepackage{float}
+
+% --- Lists ---
+\usepackage{enumitem}
+\usepackage{amsthm}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% --- Colors & TOC ---
+\usepackage[table]{xcolor}
+\usepackage[titles]{tocloft}
+\newcommand{\TitleWord}[2]{{\fontsize{32}{36}\selectfont #1}{\scshape #2}}
+
+% --- Titles ---
+\usepackage{titlesec}
+
+% --- Hyperlinks ---
+\usepackage[
+colorlinks=true,
+linkcolor=black!80,
+citecolor=black,
+urlcolor=blue,
+bookmarks=true,
+bookmarksopen=true,
+backref=page,
+pdftitle={Natural Convection in a Closed Enclosure},
+pdfauthor={BRAHIMI Mohammed Zin El Abibine, BOUCHETA Yassine}
+]{hyperref}
+
+\def\equationautorefname{equation}
+\renewcommand{\eqref}[1]{%
+	\hyperref[#1]{\textcolor{dimred}{(\ref*{#1})}}%
+}
+
+% ==========================
+% Separator for backref
+% ==========================
+\renewcommand*{\backrefsep}{, }
+\renewcommand*{\backreftwosep}{ and }
+\renewcommand*{\backreflastsep}{ and }
+
+% ==========================
+% Backref customization: a box for each page number
+% ==========================
+\renewcommand*{\backref}[1]{}
+
+\makeatletter
+\renewcommand*{\backrefalt}[4]{%
+	\ifnum#1=0
+	\else
+	\nobreak\hfill\break
+	\vspace{-25pt}%
+	\begin{flushright}
+		\def\@lastpage{}%
+		\@for\@page:=#2\do{%
+			\ifx\@page\@lastpage\else
+			\begingroup
+			\setlength{\fboxsep}{2pt}%
+			\colorlet{backrefbg}{gray!20}
+			\colorlet{backrefborder}{gray!55}
+			\fcolorbox{backrefborder}{backrefbg}
+			{\textcolor{black}{\footnotesize\bfseries\@page}}%
+			\endgroup
+			\hspace{3pt}%
+			\let\@lastpage\@page
+			\fi
+		}%
+	\end{flushright}%
+	\fi
+}
+\makeatother
+
+% ==========================
+% Cite color
+% ==========================
+\newcommand{\boxcite}[1]{%
+	\begingroup
+	\setlength{\fboxsep}{2.5pt}%
+	\setlength{\fboxrule}{0.8pt}%
+	\fcolorbox{citeborder}{citebg}{%
+		\textcolor{black}{\footnotesize\bfseries#1}%
+	}%
+	\endgroup
+}
+
+\makeatletter
+\renewcommand{\@cite}[2]{%
+	\boxcite{[#1\if@tempswa , #2\fi]}%
+}
+\makeatother
+\emergencystretch=5em
+% ==========================
+% TOC / LOT / LOF without automatic title
+% ==========================
+\makeatletter
+\renewcommand{\tableofcontents}{\@cfttocstart\par\begingroup\parindent\z@\parskip\cftparskip\@starttoc{toc}\endgroup\@cfttocfinish}
+\renewcommand{\listoftables}{\@starttoc{lot}}
+\renewcommand{\listoffigures}{\@starttoc{lof}}
+\renewenvironment{thebibliography}[1]{%
+	\list{\@biblabel{\@arabic\c@enumiv}}{%
+		\settowidth\labelwidth{\@biblabel{#1}}%
+		\leftmargin\labelwidth\advance\leftmargin\labelsep
+		\usecounter{enumiv}\let\p@enumiv\@empty
+		\renewcommand\theenumiv{\@arabic\c@enumiv}}%
+	\sloppy\clubpenalty4000\widowpenalty4000\sfcode`\.\@m
+}{\endlist}
+\makeatother
+
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+
+% ==========================
+% Languages & Fonts
+% ==========================
+\setmainlanguage{english}
+\setotherlanguages{french}
+
+\addto\captionsenglish{\renewcommand{\tablename}{Table}}
+\addto\captionsenglish{\renewcommand{\figurename}{Figure}}
+
+\newfontfamily\englishfont{Libertinus Serif}
+\newfontfamily\frenchfont{Libertinus Serif}
+
+% ==========================
+% Geometry
+% ==========================
+\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm,
+	headsep=0.8cm, includehead}
+\setlength{\headheight}{31pt}
+\linespread{1.09}
+% ==========================
+% Colors
+% ==========================
+\definecolor{chapterred}{RGB}{0,70,127}
+\definecolor{darkblue}{RGB}{150,0,0}
+\definecolor{HeaderRuleColor}{RGB}{0,0,0}
+\definecolor{gridblue}{RGB}{79, 129, 189}
+\definecolor{dashedblue}{RGB}{145, 180, 215}
+\definecolor{controlgreen}{RGB}{56, 118, 29}
+\definecolor{bglightgreen}{RGB}{230, 245, 230}
+\definecolor{dimorange}{RGB}{225, 125, 0}
+\definecolor{dimred}{RGB}{192, 0, 0}
+\definecolor{chapterblack}{RGB}{0,0,0}
+\definecolor{citebg}{RGB}{224,242,241}
+\definecolor{citeborder}{RGB}{79,195,247}
+% ==========================
+% TikZ Header Rule
+% ==========================
+\newif\ifFANCY
+\FANCYtrue
+
+\newlength{\headerpadding}
+\setlength{\headerpadding}{2pt}
+
+\renewcommand*{\headrulewidth}{0.9pt}
+
+\tikzset{
+	header rule/.style  = {fill=HeaderRuleColor},
+	header decor/.style = {
+		draw=HeaderRuleColor,
+		line width=1.0pt,
+		-{Diamond[open]},
+		overlay
+	},
+}
+
+\newsavebox{\defaultheaderrule}
+\newsavebox{\chapterheaderrule}
+\newsavebox{\titleDivider}
+
+\sbox{\defaultheaderrule}{%
+	\tikz[baseline=-1em]{%
+		\fill[header rule] (0,0) rectangle (\textwidth,\headrulewidth);
+		\ifFANCY
+		\draw[header decor] (\textwidth,\headrulewidth/2) -- ++(7pt,0);
+		\draw[header decor] (0,\headrulewidth/2)          -- ++(-7pt,0);
+		\fi
+	}%
+}
+
+\sbox{\chapterheaderrule}{%
+	\tikz[baseline=-1em]{%
+		\fill[header rule, path fading=west]
+		(0,0) rectangle (0.45\textwidth,\headrulewidth);
+		\ifFANCY
+		\draw[header decor] (0.45\textwidth,\headrulewidth/2) -- ++(7pt,0);
+		\fi
+	}%
+}
+
+\sbox{\titleDivider}{%
+	\tikz[baseline=-1em]{
+		\fill[black, path fading=west]
+		(0,0) rectangle (0.6\textwidth,\headrulewidth);
+		\ifFANCY
+		\draw[draw=black, line width=1.0pt, -{Diamond[open]}, overlay]
+		(0.6\textwidth,\headrulewidth/2) -- ++(7pt,0);
+		\fi
+	}%
+}
+
+\newcommand{\chapterDivider}[1][0pt]{%
+	\begin{tikzpicture}[baseline=-1em]
+		\fill[black, path fading=west]
+		(#1, 0) rectangle (\dimexpr\linewidth\relax, 0.9pt);
+		\ifFANCY
+		\draw[draw=black, line width=1.0pt, -{Diamond[open]}, overlay]
+		(\dimexpr\linewidth\relax, 0.45pt) -- ++(7pt,0);
+		\fi
+	\end{tikzpicture}%
+}
+
+\newsavebox{\titleDividerSolid}
+\sbox{\titleDividerSolid}{%
+	\tikz[baseline=-1em]{
+		\fill[black] (0,0) rectangle (0.6\textwidth,\headrulewidth);
+		\ifFANCY
+		\draw[draw=black, line width=1.0pt, -{Diamond[open]}, overlay]
+		(0.6\textwidth,\headrulewidth/2) -- ++(7pt,0);
+		\draw[draw=black, line width=1.0pt, -{Diamond[open]}, overlay]
+		(0,\headrulewidth/2) -- ++(-7pt,0);
+		\fi
+	}%
+}
+% ==========================
+% Header Styles
+% ==========================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand*{\headrule}{\usebox{\defaultheaderrule}\linebreak[1]}
+
+\fancypagestyle{chapterfirst}{%
+	\fancyhf{}%
+	\renewcommand*{\headrule}{}%
+	\renewcommand{\headrulewidth}{0pt}%
+	\renewcommand{\footrulewidth}{0pt}%
+	\fancyfoot[C]{\large\thepage}%
+}
+
+\fancypagestyle{summary}{%
+	\fancyhf{}%
+	\renewcommand*{\headrule}{}%
+	\renewcommand{\headrulewidth}{0pt}%
+	\renewcommand{\footrulewidth}{0pt}%
+	\fancyfoot[C]{\thepage}%
+}
+
+\fancypagestyle{noheader}{%
+	\fancyhf{}%
+	\renewcommand*{\headrule}{}%
+	\renewcommand{\headrulewidth}{0pt}%
+	\fancyhead[RO,LE]{\large\thepage}%
+}
+
+\fancypagestyle{main}{%
+	\fancyhf{}%
+	\renewcommand*{\headrule}{\usebox{\defaultheaderrule}\linebreak[1]}%
+	\fancyhead[LO,RE]{\small\leftmark}%
+	\fancyhead[RO,LE]{\large\thepage}%
+}
+
+\fancypagestyle{biblio}{%
+	\fancyhf{}%
+	\renewcommand*{\headrule}{\usebox{\defaultheaderrule}\linebreak[1]}%
+	\fancyhead[LO,RE]{\normalsize\textit{References}}%
+	\fancyhead[RO,LE]{\large\thepage}%
+}
+
+\fancypagestyle{tocstyle}{%
+	\fancyhf{}%
+	\renewcommand*{\headrule}{}%
+	\renewcommand{\headrulewidth}{0pt}%
+	\fancyhead[RO,LE]{\thepage}%
+}
+
+% ==========================
+% Sections Formatting
+% ==========================
+\titleformat{\section}
+{\normalfont\bfseries\fontsize{17}{20}\selectfont}
+{\thesection}{1em}{}
+
+\titleformat{\subsection}
+{\normalfont\bfseries\fontsize{14}{17}\selectfont}
+{\thesubsection}{1em}{}
+
+\titleformat{\subsubsection}
+{\normalfont\bfseries\fontsize{12}{15}\selectfont}
+{\thesubsubsection}{1em}{}
+
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{4}
+
+% ==========================
+% Custom Section Header
+% ==========================
+\newcommand{\CustomSectionHeader}[2]{%
+	\clearpage
+	\thispagestyle{chapterfirst}%
+	\noindent
+	\begin{tikzpicture}
+		\node[anchor=north east] at (\textwidth,0){%
+			\begin{minipage}[t]{0.99\textwidth}
+				\raggedleft
+				{\scshape\fontsize{25}{32}\selectfont #1\par}
+				\vspace{3mm}
+				\usebox{\titleDivider}
+			\end{minipage}
+		};
+	\end{tikzpicture}%
+	\vspace{8mm}%
+	\pagestyle{fancy}%
+	\fancyhf{}%
+	\renewcommand*{\headrule}{\usebox{\defaultheaderrule}\linebreak[1]}%
+	\fancyhead[LO,RE]{\normalsize\textit{#2}}%
+	\fancyhead[RO,LE]{\large\thepage}%
+}
+
+\newcommand{\CustomTOC}{\CustomSectionHeader{Table of Contents}{Table of Contents}}
+\newcommand{\CustomLOT}{\CustomSectionHeader{List of Tables}{List of Tables}}
+\newcommand{\CustomLOF}{\CustomSectionHeader{List of Figures}{List of Figures}}
+\newcommand{\CustomNomenclature}{\CustomSectionHeader{Nomenclature}{Nomenclature}}
+\newcommand{\CustomBibliography}{\CustomSectionHeader{Bibliography}{Bibliography}}
+
+% ==========================
+% Custom Chapter
+% ==========================
+\newcommand{\CustomChapter}[2]{%
+	\clearpage
+	\noindent
+	\begin{tikzpicture}[baseline]
+		% Transparent number to reserve space only
+		\node[anchor=south west] (num)
+		{\fontsize{120}{120}\selectfont\phantom{#1}};
+		% Black rectangle without affecting layout (overlay)
+		\begin{scope}[overlay]
+			\fill[gray!40] 
+			([xshift=-2.5cm, yshift=6pt]num.south west) rectangle ([yshift=6pt]num.north east);
+			% Black number
+			\node[anchor=south west, yshift=6pt] at (num.south west)
+			{\fontsize{120}{120}\selectfont\color{black}#1};
+		\end{scope}
+		% Transparent number again to define anchor point for remaining elements
+		\node[anchor=south west, xshift=8mm, yshift=-11pt] at (num.south east){%
+			\begin{minipage}[b]{\dimexpr\textwidth-3.2cm}
+				{\setlength{\leftskip}{60pt}\raggedleft\scshape\fontsize{25}{32}\selectfont #2\par}
+				\vspace{3mm}
+				\chapterDivider
+			\end{minipage}
+		};
+	\end{tikzpicture}%
+	\vspace{12mm}%
+}
+
+% ==========================
+% Custom Intro
+% ==========================
+\newcommand{\CustomIntro}[2]{%
+	\clearpage
+	\thispagestyle{chapterfirst}%
+	\begin{center}
+		{\fontsize{120}{120}\selectfont\color{chapterblack} #1}\\[1cm]
+		\usebox{\titleDividerSolid}\\[0.8cm]
+		{\scshape\huge #2}%
+	\end{center}
+	\vspace{12mm}%
+	\pagestyle{fancy}%
+	\fancyhf{}%
+	\renewcommand*{\headrule}{\usebox{\defaultheaderrule}\linebreak[1]}%
+	\fancyhead[LO,RE]{\normalsize\textit{\nouppercase{\leftmark}}}%
+	\fancyhead[RO,LE]{\large\thepage}%
+}
+
+% ==========================
+% Custom Appendix
+% ==========================
+\newcommand{\CustomAnnexeIntro}[2]{%
+	\clearpage
+	\thispagestyle{chapterfirst}%
+	\renewcommand{\thechapter}{#1}%
+	\noindent
+	\begin{tikzpicture}[baseline]
+		% Transparent number to reserve space only
+		\node[anchor=south west] (num)
+		{\fontsize{120}{120}\selectfont\phantom{#1}};
+		% Black rectangle and white number without affecting layout
+		\begin{scope}[overlay]
+			\fill[black] 
+			([xshift=-2.5cm, yshift=6pt]num.south west) rectangle ([yshift=6pt]num.north east);
+			\node[anchor=south west, yshift=6pt] at (num.south west)
+			{\fontsize{120}{120}\selectfont\color{white}#1};
+		\end{scope}
+		\node[anchor=south west, xshift=8mm, yshift=-11pt] at (num.south east){%
+			\begin{minipage}[b]{\dimexpr\textwidth-4.0cm}
+				{\setlength{\leftskip}{60pt}\raggedleft\scshape\huge #2\par}
+				\vspace{3mm}
+				\chapterDivider
+			\end{minipage}
+		};
+	\end{tikzpicture}%
+	\vspace{12mm}%
+}
+% ==========================
+% Bold label in figure and table captions
+% ==========================
+\usepackage{caption}
+\captionsetup{
+	labelfont=bf,        % Makes "Figure X.X :" bold
+	textfont=normalfont  % Keeps regular text normal
+}
+% ==========================
+% Corner display control key
+% ==========================
+\newbool{showcorners}
+\boolfalse{showcorners}
+
+\AtBeginShipout{%
+	\ifbool{showcorners}{%
+		\AtBeginShipoutUpperLeft{%
+			\begin{tikzpicture}[remember picture, overlay]
+				\node[anchor=north west, xshift=1cm, yshift=-1cm]
+				at (current page.north west)
+				{\pgfornament[width=2.2cm]{63}};
+				\node[anchor=north east, xshift=-1cm, yshift=-1cm]
+				at (current page.north east)
+				{\pgfornament[width=2.2cm, symmetry=v]{63}};
+				\node[anchor=south west, xshift=1cm, yshift=1cm]
+				at (current page.south west)
+				{\pgfornament[width=2.2cm, symmetry=h]{63}};
+				\node[anchor=south east, xshift=-1cm, yshift=1cm]
+				at (current page.south east)
+				{\pgfornament[width=2.2cm, symmetry=c]{63}};
+			\end{tikzpicture}%
+		}%
+	}{}%
+}
+
+% ==========================
+% Dedication
+% ==========================
+\newcommand{\DedicaceMoi}[1]{%
+	\newpage
+	\thispagestyle{empty}
+	\pagecolor{white}%
+	\booltrue{showcorners}%
+	\begingroup
+	\fontspec{Libertinus Serif}%
+	\begin{center}
+		\vspace*{0.5cm}
+		{\Large\textbf{\MakeUppercase{Dedication}}}\\[0.4cm]
+		{\pgfornament[width=2cm]{80}}\\[0.6cm]
+	\end{center}
+	\vspace{0.6cm}
+	\begin{center}
+		{\large\itshape
+			I thank all the people who helped and supported me.
+		}
+	\end{center}
+	\vspace{0.5cm}
+	\begin{flushright}
+		{\normalsize\textbf{--- CARTER James Elliott}}
+	\end{flushright}
+	\endgroup
+	\boolfalse{showcorners}%
+}
+% ==========================
+% Acknowledgements
+% ==========================
+\newcommand{\Remerciements}{%
+	\newpage
+	\thispagestyle{empty}
+	\pagecolor{white}%
+	\begingroup
+	\fontspec{Libertinus Serif}%
+	\begin{center}
+		\vspace*{0.5cm}
+		\includegraphics[width=3cm]{king.png}\\[0.4cm]
+		{\Large\textbf{\MakeUppercase{Acknowledgements}}}\\[0.2cm]
+		{\pgfornament[width=5.5cm]{88}}\\[0.6cm]
+	\end{center}
+	\vspace{0.6cm}
+	\begin{center}
+		\setlength{\parskip}{0.4cm}
+		{\large\upshape
+			We'd like to thank our advisor for his guidance\\
+			and the jury members for their time.\\[0.6cm]
+			Thanks also to our professors and everyone\\
+			who supported us along the way.%
+		}
+	\end{center}
+	\vspace*{\fill}
+	\endgroup
+}
+
+% ==========================
+% Reset Counters
+% ==========================
+\newcommand{\ResetCounters}[1]{%
+	\setcounter{chapter}{#1}
+	\setcounter{section}{0}
+	\setcounter{figure}{0}
+	\setcounter{table}{0}
+	\setcounter{equation}{0}
+	\setcounter{footnote}{0}
+	\numberwithin{equation}{chapter}
+}
+
+% ==========================
+% Chapter Header
+% ==========================
+\newcommand{\ChapterHeader}{%
+	\pagestyle{fancy}%
+	\fancyhf{}%
+	\renewcommand*{\headrule}{\usebox{\defaultheaderrule}\linebreak[1]}%
+	\fancyhead[LO]{\normalsize Chapter \thechapter.\ \textit{\leftmark}}%
+	\fancyhead[RE]{\normalsize Chapter \thechapter.\ \textit{\leftmark}}%
+	\fancyhead[RO,LE]{\large\thepage}%
+	\thispagestyle{chapterfirst}%
+}
+
+% ==========================
+% Appendix Header
+% ==========================
+\newcommand{\AnnexeHeader}{%
+	\pagestyle{fancy}%
+	\fancyhf{}%
+	\renewcommand*{\headrule}{\usebox{\defaultheaderrule}\linebreak[1]}%
+	\fancyhead[LO]{\normalsize Appendix \thechapter.\ \textit{\leftmark}}%
+	\fancyhead[RE]{\normalsize Appendix \thechapter.\ \textit{\leftmark}}%
+	\fancyhead[RO,LE]{\large\thepage}%
+	\thispagestyle{chapterfirst}%
+}
+
+% ==========================
+% Custom Part
+% ==========================
+\newcommand{\InlinePartie}[1]{%
+	\clearpage
+	\thispagestyle{chapterfirst}
+	\vspace*{0cm}
+	\begin{center}
+		\begin{tikzpicture}
+			\node[inner sep=0pt, anchor=south west] (parttext) at (0,-0.25)
+			{\fontspec{Libertinus Serif}\fontsize{16pt}{18pt}\selectfont part};
+			\node[inner sep=0pt, anchor=south west, text=chapterblack] (numtext) at (1.4,-0.15)
+			{\fontspec{Libertinus Serif}\fontsize{55pt}{55pt}\selectfont #1};
+			
+			\pgfmathsetmacro{\lw}{\linewidth/28.453}
+			
+			% Upper left line (from left toward the number) with diamond at right end
+			\draw[line width=0.9pt, -{Diamond[open]}]
+			(-0.05, 1.1) -- (1.35, 1.1);
+			
+			% Upper right line — fades toward the left
+			\fill[black, path fading=west]
+			(2.45, 1.0842) rectangle (\linewidth, 1.1158);
+			
+			% Lower right line with diamond at left start
+			\draw[line width=0.9pt, {Diamond[open]}-]
+			(2.3, -0.08) -- (\linewidth, -0.08);
+			
+			% Left vertical column
+			\draw[line width=0.9pt]
+			(-0.05, 0.52) -- (-0.05, 1.1);
+			
+			% Right vertical column
+			\draw[line width=0.9pt]
+			(\linewidth, -0.08) -- (\linewidth, 1.1);
+		\end{tikzpicture}
+	\end{center}
+	\vspace{1.5em}
+}
+
+\begin{document}
+	\pagenumbering{alph}
+	% ==========================
+	% Title Page
+	% ==========================
+	\begin{titlepage}
+		\vspace*{-1.5cm}
+		\centering
+		{\footnotesize
+			\textbf{UNITED STATES OF AMERICA}\\[0.2cm]
+			\textbf{DEPARTMENT OF EDUCATION}\\[0.2cm]
+			\textbf{STANFORD UNIVERSITY}}\\[1cm]
+		
+		\includegraphics[width=0.25\textwidth]{LogoX.png}\\[1cm]
+		
+		{\footnotesize
+			\textbf{SCHOOL OF ENGINEERING\\
+				DEPARTMENT OF COMPUTER SCIENCE}}\\[0.3cm]
+		
+		{\small\textbf{Master's Thesis}}\\
+		{\small\textbf{Field : Computer Science}}\\
+		{\small\textbf{Specialization : Artificial Intelligence}}\\[0.5cm]
+		
+		\vspace{0.5cm}
+		\begin{center}
+			\begin{tikzpicture}
+				\node[
+				inner sep=0.8cm,
+				text width=0.85\textwidth,
+				align=center,
+				anchor=center
+				] (title) at (0,0)
+				{\Large \textbf{Design and Evaluation of an Image\\[0.3cm]
+						Classification System Using\\[0.3cm]
+						Deep Learning}};
+				\draw[line width=1pt] ([xshift=-0.3cm]title.north west) -- ([xshift=0.3cm]title.north east);
+				\draw[line width=1pt] ([xshift=-0.3cm]title.south west) -- ([xshift=0.3cm]title.south east);
+			\end{tikzpicture}
+		\end{center}
+		\vspace{0.5cm}
+		
+		{\small \textbf{Submitted by:}\\[0.1cm]
+			HARRISON James\\
+			CARTER Emily}\\[0.5cm]
+		{\small \textbf{Supervised by:}\\[0.1cm] Prof. MITCHELL Robert}\\[0.5cm]
+		{\small \textbf{Thesis Committee:}\\[0.1cm]
+			Prof. THOMPSON David\\
+			Prof. WILLIAMS Sarah}\\[1cm]
+		
+		{\scriptsize Academic Year 2025-2026}
+	\end{titlepage}
+	
+	\clearpage
+	\hypersetup{pageanchor=false}
+	
+	% ==========================
+	% Dedication
+	% ==========================
+	\DedicaceMoi
+	
+	% ==========================
+	% Acknowledgements
+	% ==========================
+	\Remerciements
+	
+	% ==========================
+	% Abstract
+	% ==========================
+	\clearpage
+	\hypersetup{pageanchor=true}
+	\pagenumbering{roman}
+	\setcounter{page}{1}
+	\pagestyle{summary}
+	
+	\vspace*{\fill}
+	\begin{center}{\Large \textbf{Abstract}}\end{center}
+	\vspace{0.5cm}
+	This work presents a study on the design of an image classification system based on convolutional neural networks. The main objective is to evaluate the performance of different deep learning architectures applied to various image datasets.
+	
+	The proposed models were trained and validated on standard datasets. The results demonstrate a significant improvement in accuracy compared to classical methods, confirming the relevance of modern artificial intelligence approaches.
+	\vspace{0.3cm}\\
+	\noindent\textbf{Keywords:} Deep learning, image classification, convolutional neural network, accuracy, artificial intelligence.
+	\vspace*{\fill}
+	
+	\newpage
+	
+	% ==========================
+	% Table of Contents
+	% ==========================
+	\clearpage\pagestyle{tocstyle}
+	\CustomTOC\tableofcontents\clearpage
+	
+	% ==========================
+	% List of Tables
+	% ==========================
+	\clearpage\pagestyle{tocstyle}
+	\CustomLOT
+	\phantomsection
+	\addcontentsline{toc}{chapter}{List of Tables}
+	\listoftables\clearpage
+	
+	% ==========================
+	% List of Figures
+	% ==========================
+	\clearpage\pagestyle{tocstyle}
+	\CustomLOF
+	\phantomsection
+	\addcontentsline{toc}{chapter}{List of Figures}
+	\listoffigures\clearpage
+	
+	% ==========================
+	% Nomenclature
+	% ==========================
+	\clearpage\pagestyle{tocstyle}
+	\phantomsection
+	\addcontentsline{toc}{chapter}{Nomenclature}
+	\CustomNomenclature
+	
+	\subsection*{Abbreviations}
+	
+	\begin{tabular}{lll}
+		\toprule
+		Symbol & Meaning & Field \\
+		\midrule
+		AI      & Artificial Intelligence          & General \\
+		CNN     & Convolutional Neural Network     & Deep Learning \\
+		ReLU    & Rectified Linear Unit            & Activation \\
+		SGD     & Stochastic Gradient Descent      & Optimization \\
+		GPU     & Graphics Processing Unit         & Hardware \\
+		\bottomrule
+	\end{tabular}
+	
+	\vspace{1cm}
+	\subsection*{Greek Letters}
+	
+	\begin{tabular}{lll}
+		\toprule
+		Symbol & Meaning & Unit \\
+		\midrule
+		$\eta$    & Learning rate             & -- \\
+		$\lambda$ & Regularization parameter  & -- \\
+		$\sigma$  & Sigmoid function          & -- \\
+		\bottomrule
+	\end{tabular}
+	
+	% ==========================
+	% General Introduction
+	% ==========================
+	\clearpage
+	\pagenumbering{arabic}
+	\setcounter{page}{1}
+	\pagestyle{main}
+	\CustomIntro{I}{
+		\TitleWord{G}{ENERAL} \TitleWord{I}{NTRODUCTION}
+	}
+	\phantomsection
+	\addcontentsline{toc}{section}{General Introduction}
+	\markboth{General Introduction}{}
+	\label{ch:intro}
+	
+	\section*{General Context}
+	
+	Artificial intelligence is experiencing remarkable growth across many scientific and industrial sectors. Among its most active branches, deep learning has enabled major advances in automatic data processing, particularly in computer vision \cite{lecun2015}.
+	
+	Image classification is one of the fundamental tasks in this field. It consists of automatically assigning a semantic label to a given image, relying on models trained on large datasets \cite{goodfellow2016}.
+	
+	\section*{Problem Statement}
+	
+	Despite the progress achieved, several challenges remain, including the generalization of models to new data, robustness to variations in lighting and orientation, and the reduction of computational cost \cite{bengio2013}. This work addresses these challenges by proposing a comparative approach between different convolutional network architectures.
+	
+	\section*{Objectives}
+	
+	The main objective of this thesis is to design, train, and evaluate an image 
+	classification system based on deep learning. Secondary objectives include 
+	performance analysis using various metrics and comparison with reference methods 
+	from the literature.
+	
+	\begin{center}
+		\fbox{
+			\begin{minipage}{1\textwidth}
+				\centering
+				The main objective of this work is to conduct a comparative numerical 
+				study of different deep learning architectures applied to image 
+				classification tasks, in order to analyze the influence of key 
+				hyper-parameters — notably network depth, learning rate, and 
+				regularization — on model performance and generalization capability.
+			\end{minipage}
+		}
+	\end{center}
+	
+	\section*{Thesis Structure}
+	
+	This document is organized as follows: after this introduction, a single chapter presents the state of the art, the methodology, and the results obtained. An appendix completes the document with additional technical information. Finally, a bibliography gathers all references used.
+	
+	\vspace{1cm}
+	
+	\section*{Scientific Context}
+	The rapid expansion of digital data, particularly images, has made automated visual understanding a critical research area. From medical imaging to autonomous vehicles, the ability to automatically interpret and classify visual content has become indispensable in modern technological systems.
+	
+	Convolutional neural networks have emerged as the dominant paradigm for image analysis tasks, owing to their ability to automatically learn hierarchical feature representations directly from raw pixel data. Their success on large-scale benchmarks such as ImageNet has established them as the reference approach for image classification \cite{krizhevsky2012}.
+	
+	\vspace{0.5cm}
+	
+	\section*{Motivation}
+	The choice of this research topic is motivated by several complementary considerations. From a theoretical standpoint, the diversity of existing architectures raises fundamental questions about the relationship between network design choices and model performance. From a practical standpoint, the deployment of classification systems in real-world environments requires a rigorous understanding of their strengths and limitations.
+	
+	Furthermore, the availability of public benchmark datasets and open-source deep learning frameworks has significantly lowered the barrier to conducting systematic comparative studies, making this type of research both accessible and scientifically valuable.
+	
+	% ==========================
+	% Thesis Overview
+	% ==========================
+	\clearpage
+	\phantomsection
+	\addcontentsline{toc}{section}{Thesis Overview}
+	\CustomSectionHeader{Thesis Overview}{Thesis Overview}
+	
+	\newcommand{\chapref}[2]{%
+		\hyperref[#1]{%
+			\tikz[baseline=(n.base)]{%
+				\node[
+				inner sep=2.5pt,
+				outer sep=0pt,
+				fill=gray!20,
+				draw=gray!55,
+				line width=0.6pt,
+				font=\bfseries,
+				rounded corners=1.5pt
+				] (n) {\textcolor{black}{#2}};%
+			}%
+		}%
+	}
+	
+	\setlength{\parskip}{0.55em}
+	\setlength{\parindent}{0pt}
+	
+	\noindent
+	The \chapref{ch:intro}{General Introduction} presents the research context, the motivations behind this work, and the main objectives pursued throughout the thesis.
+	
+	\noindent
+	In \chapref{ch:chap1}{Chapter 1}, we cover the state of the art in image classification, introduce the key concepts of deep learning and convolutional neural networks, and justify the choice of the ResNet-50 architecture for the proposed system.
+	
+	\noindent
+	The methodology, experimental setup, and quantitative results are also detailed in \chapref{ch:chap1}{Chapter 1}, including dataset preparation, training parameters, and a comparative evaluation of the tested models.
+	
+	\noindent
+	The \chapref{ch:conclusion}{General Conclusion} summarizes the main findings of this work and outlines promising directions for future research.
+	
+	\noindent
+	\chapref{ann:A}{Appendix A} provides supplementary technical information regarding the hardware configuration, software environment, and hyperparameter settings used during experimentation.
+	
+	\setlength{\parskip}{0pt}
+	\setlength{\parindent}{1.5em}
+	
+	% ==========================
+	% Chapter 1
+	% ==========================
+	\clearpage
+	\ResetCounters{1}
+	\CustomChapter{1}{Methodology, Experimentation and Results}
+	\phantomsection
+	\addcontentsline{toc}{chapter}{Chapter 1: Methodology, Experimentation and Results}
+	\markboth{Methodology, Experimentation and Results}{}
+	\ChapterHeader
+	
+	\section{Introduction}
+	\label{ch:chap1}
+	This chapter presents the complete work carried out, from the literature review to the experimental results. The approach adopted follows a structured methodology combining theory and practice, in order to address the objectives set out in the general introduction \cite{goodfellow2016}.
+	
+	% ==========================
+	\section{State of the Art}
+	% ==========================
+	
+	\subsection{Classical Machine Learning}
+	
+	Early image classification approaches relied on handcrafted descriptors such as Histogram of Oriented Gradients (HOG) combined with SVM classifiers. These methods show significant limitations when facing the diversity of real-world images \cite{bishop2006}.
+	
+	\subsection{Convolutional Neural Networks}
+	
+	Convolutional neural networks (CNNs) revolutionized the field of computer vision from 2012 onwards. They automatically extract relevant features at different spatial scales through stacked layers of convolution, normalization, and pooling \cite{lecun2015}.
+	
+	The development of deep learning has been shaped by decades of foundational
+	research. Early neural network training was formalized through the
+	backpropagation algorithm \cite{rumelhart1986}, while the first practical
+	convolutional architecture was demonstrated by LeCun et al. on handwritten
+	digit recognition \cite{lecun1998}. The theoretical basis for supervised
+	classification was established through statistical learning theory
+	\cite{vapnik1995} and probabilistic pattern recognition \cite{bishop2006}.
+	The modern deep learning era began with the breakthrough performance of
+	AlexNet on the ImageNet challenge \cite{krizhevsky2012}, a benchmark that
+	has since become the standard evaluation platform for visual recognition
+	\cite{deng2009, russakovsky2015}. Subsequent architectural innovations
+	progressively improved accuracy: VGGNet demonstrated the importance of
+	depth through uniform $3\times3$ convolutions \cite{simonyan2014}, while
+	InceptionNet introduced parallel multi-scale feature extraction
+	\cite{szegedy2015}. The vanishing gradient problem in very deep networks
+	was addressed by residual connections \cite{he2016}, and dense connectivity
+	patterns further improved gradient flow \cite{huang2017}. Lightweight
+	architectures designed for mobile deployment emerged with MobileNet
+	\cite{howard2017} and its successor MobileNetV2 \cite{sandler2018}, while
+	EfficientNet unified depth, width, and resolution scaling under a single
+	compound coefficient \cite{tan2019}. The introduction of self-attention
+	mechanisms \cite{vaswani2017} led to the Vision Transformer, which rivaled
+	convolutional approaches on large-scale datasets \cite{dosovitskiy2020}.
+	On the optimization side, stochastic gradient descent with warm restarts
+	\cite{loshchilov2016}, the Adam optimizer \cite{kingma2014}, careful weight
+	initialization \cite{glorot2010}, batch normalization \cite{ioffe2015},
+	layer normalization \cite{ba2016}, and dropout regularization
+	\cite{srivastava2014} collectively constitute the standard training pipeline
+	adopted in contemporary work. Representation learning and transfer learning
+	\cite{bengio2013, pan2010, yosinski2014} enable effective model adaptation
+	to new domains with limited data, a strategy extensively validated across
+	tasks including semantic segmentation \cite{long2015}, object detection
+	\cite{girshick2014}, and large-scale weakly supervised pretraining
+	\cite{mahajan2018}. Data augmentation \cite{shorten2019} and network
+	visualization \cite{zeiler2014} complete the methodological toolkit
+	surveyed in this work \cite{lecun2015, goodfellow2016, schmidhuber2015}.
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.6\textwidth]{figure1.png}
+		\caption{General architecture of a convolutional neural network.}
+		\label{fig:cnn}
+	\end{figure}
+	
+	\subsection{Reference Architectures}
+	
+	Several architectures have marked the evolution of the field. The following table presents a synthetic comparison of the main architectures studied.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Comparison of reference CNN architectures.}
+		\label{tab:archi}
+		\begin{tabular}{lccc}
+			\toprule
+			\textbf{Architecture} & \textbf{Year} & \textbf{Layers} & \textbf{Accuracy (\%)} \\
+			\midrule
+			AlexNet      & 2012 & 8        & 84.6 \\
+			VGG-16       & 2014 & 16       & 90.1 \\
+			ResNet-50    & 2015 & 50       & 93.4 \\
+			EfficientNet & 2019 & variable & 95.7 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	% ==========================
+	\section{Theoretical Background}
+	% ==========================
+	
+	\subsection{The Convolution Operation}
+	
+	The fundamental operation in a CNN is the discrete convolution. Given an input feature map $\mathbf{X}$ and a learnable filter $\mathbf{W}$ of size $k \times k$, the output feature map $\mathbf{Z}$ is computed as:
+	
+	\begin{equation}
+		Z[i,j] = \sum_{m=0}^{k-1} \sum_{n=0}^{k-1} W[m,n] \cdot X[i+m,\, j+n]
+		\label{eq:conv}
+	\end{equation}
+	
+	This operation extracts local spatial patterns and is applied repeatedly across the entire input, yielding translational equivariance \cite{lecun2015}.
+	
+	\subsection{Activation Functions}
+	
+	After each convolutional layer, a non-linear activation function is applied element-wise. The Rectified Linear Unit (ReLU) is the most widely used:
+	
+	\begin{equation}
+		f(x) = \max(0, x)
+		\label{eq:relu}
+	\end{equation}
+	
+	ReLU avoids the vanishing gradient issue associated with sigmoid and tanh activations, and is computationally efficient \cite{goodfellow2016}.
+	
+	\subsection{Pooling Layers}
+	
+	Pooling layers reduce the spatial dimensions of feature maps. Max-pooling over a $2\times2$ window is defined as:
+	
+	\begin{equation}
+		P[i,j] = \max_{0 \leq m,n < 2} \; X[2i+m,\; 2j+n]
+		\label{eq:pool}
+	\end{equation}
+	
+	This operation introduces a degree of spatial invariance and reduces the number of parameters in subsequent layers \cite{bishop2006}.
+	
+	\subsection{Batch Normalization}
+	
+	Batch normalization normalizes the activations of each layer across the mini-batch to stabilize and accelerate training. For a mini-batch $\mathcal{B} = \{x_1, \ldots, x_m\}$, the normalized value is:
+	
+	\begin{equation}
+		\hat{x}_i = \frac{x_i - \mu_\mathcal{B}}{\sqrt{\sigma_\mathcal{B}^2 + \epsilon}}
+		\label{eq:batchnorm}
+	\end{equation}
+	
+	where $\mu_\mathcal{B}$ and $\sigma_\mathcal{B}^2$ are the mini-batch mean and variance, and $\epsilon$ is a small constant for numerical stability \cite{goodfellow2016}.
+	
+	\subsection{Dropout Regularization}
+	
+	Dropout is a regularization technique that randomly deactivates a fraction $p$ of neurons during training. If $\mathbf{h}$ is the vector of activations, the dropout mask $\mathbf{r} \sim \text{Bernoulli}(1-p)$ is applied as:
+	
+	\begin{equation}
+		\tilde{\mathbf{h}} = \mathbf{r} \odot \mathbf{h}
+		\label{eq:dropout}
+	\end{equation}
+	
+	where $\odot$ denotes element-wise multiplication. This prevents co-adaptation of neurons and improves generalization \cite{goodfellow2016}.
+	
+	\subsection{Residual Learning}
+	
+	The residual block introduced in ResNet defines a mapping $\mathcal{F}(\mathbf{x}, \{W_i\})$ such that the output of the block is:
+	
+	\begin{equation}
+		\mathbf{y} = \mathcal{F}(\mathbf{x},\, \{W_i\}) + \mathbf{x}
+		\label{eq:residual}
+	\end{equation}
+	
+	The identity shortcut connection $\mathbf{x}$ allows gradients to bypass the non-linear layers, significantly easing the optimization of very deep networks \cite{he2016}.
+	
+	\subsection{Softmax Output Layer}
+	
+	For a $C$-class classification problem, the softmax function converts the raw output scores (logits) $\mathbf{z} \in \mathbb{R}^C$ into a probability distribution:
+	
+	\begin{equation}
+		\hat{y}_c = \frac{e^{z_c}}{\sum_{j=1}^{C} e^{z_j}}, \quad c = 1, \ldots, C
+		\label{eq:softmax}
+	\end{equation}
+	
+	The predicted class is then $\hat{c} = \arg\max_c \hat{y}_c$ \cite{bishop2006}.
+	
+	% ==========================
+	\section{Methodology}
+	% ==========================
+	
+	\subsection{Dataset}
+	
+	The dataset used in this study contains images distributed across several categories. The data were split into three subsets: training, validation, and test, following a standard 70/15/15 split \cite{bishop2006}.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Dataset split.}
+		\label{tab:dataset}
+		\begin{tabular}{lcc}
+			\toprule
+			\textbf{Subset} & \textbf{Number of Images} & \textbf{Proportion} \\
+			\midrule
+			Training   & 7\,000 & 70\% \\
+			Validation & 1\,500 & 15\% \\
+			Test       & 1\,500 & 15\% \\
+			\midrule
+			\textbf{Total} & \textbf{10\,000} & \textbf{100\%} \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	% ==========================
+	\section{Hyper-parameter Analysis}
+	% ==========================
+	
+	\subsection{Effect of Learning Rate}
+	
+	The learning rate $\eta$ is the most critical hyper-parameter in gradient-based optimization. A value that is too large causes divergence, while one that is too small leads to extremely slow convergence. The update rule for stochastic gradient descent is:
+	
+	\begin{equation}
+		\theta_{t+1} = \theta_t - \eta \nabla_\theta \mathcal{L}(\theta_t)
+		\label{eq:sgd}
+	\end{equation}
+	
+	Experiments were conducted with values $\eta \in \{10^{-4}, 10^{-3}, 10^{-2}\}$. The value $\eta = 10^{-3}$ yielded the best trade-off between convergence speed and final accuracy \cite{goodfellow2016}.
+	
+	\subsection{Effect of Batch Size}
+	
+	The batch size $B$ controls how many samples are processed before each parameter update. Larger batches provide more stable gradient estimates but require more memory. The gradient estimate for a mini-batch $\mathcal{B}$ is:
+	
+	\begin{equation}
+		\nabla_\theta \mathcal{L} \approx \frac{1}{|\mathcal{B}|} \sum_{i \in \mathcal{B}} \nabla_\theta \ell(f(\mathbf{x}_i;\theta),\, y_i)
+		\label{eq:minibatch}
+	\end{equation}
+	
+	Batch sizes of 16, 32, and 64 were tested. A batch size of 32 was selected as the default configuration \cite{bengio2013}.
+	
+	\subsection{Effect of Regularization}
+	
+	Weight decay adds an $\ell_2$ penalty on the parameter magnitudes to the loss function, preventing overfitting:
+	
+	\begin{equation}
+		\mathcal{L}_{\text{reg}} = \mathcal{L} + \frac{\lambda}{2}\|\theta\|_2^2
+		\label{eq:l2reg}
+	\end{equation}
+	
+	Values of $\lambda \in \{10^{-5}, 10^{-4}, 10^{-3}\}$ were evaluated. The optimal value $\lambda = 10^{-4}$ provided the best regularization without underfitting \cite{bishop2006}.
+	
+	\subsection{Effect of Network Depth}
+	
+	Increasing network depth generally improves representational capacity, but at the cost of higher computational requirements and a greater risk of optimization difficulty. Table~\ref{tab:depth} summarizes the impact of depth on performance.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Effect of network depth on classification accuracy.}
+		\label{tab:depth}
+		\begin{tabular}{lcc}
+			\toprule
+			\textbf{Architecture} & \textbf{Parameters (M)} & \textbf{Test Accuracy (\%)} \\
+			\midrule
+			ResNet-18  & 11.7 & 91.2 \\
+			ResNet-34  & 21.8 & 92.8 \\
+			ResNet-50  & 25.6 & 94.1 \\
+			ResNet-101 & 44.5 & 94.3 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	The marginal gain from ResNet-50 to ResNet-101 is small, confirming that ResNet-50 offers the best accuracy-to-cost ratio for the dataset used \cite{he2016}.
+	
+	% ==========================
+	\section{Results and Discussion}
+	% ==========================
+	
+	\subsection{Accuracy Evolution}
+	
+	Figure~\ref{fig:courbe} illustrates the evolution of accuracy on the training and validation sets over the epochs. A stable convergence is observed without significant overfitting.
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.6\textwidth]{figure3.png}
+		\caption{Accuracy evolution over epochs.}
+		\label{fig:courbe}
+	\end{figure}
+	
+	\subsection{Loss Evolution}
+	
+	The cross-entropy loss decreases consistently for both the training and validation sets across all epochs. The gap between the two curves remains small, indicating that the regularization strategy employed effectively controls overfitting \cite{goodfellow2016}.
+	
+	% ==========================
+	\section{Conclusion}
+	% ==========================
+	
+	This chapter presented the complete methodology adopted in this work, from data preparation to model evaluation. The theoretical foundations of deep learning were reviewed, followed by a detailed description of the proposed architecture, training procedure, and hyper-parameter selection strategy. The results obtained are satisfactory and open up interesting prospects for future work, particularly the application to specialized domains such as medical diagnosis or industrial monitoring \cite{goodfellow2016}.
+	
+	% ==========================
+	% General Conclusion
+	% ==========================
+	\clearpage
+	\CustomIntro{C}{
+		\TitleWord{G}{ENERAL} \TitleWord{C}{ONCLUSION}
+	}
+	\phantomsection
+	\addcontentsline{toc}{section}{General Conclusion}
+	\markboth{General Conclusion}{}
+	\label{ch:conclusion}
+	
+	\section*{Summary}
+	
+	This thesis focused on the design and evaluation of an image classification system using deep learning. The study enabled the comparison of several convolutional neural network architectures and the identification of the most effective approaches for the problem considered \cite{lecun2015}.
+	
+	\section*{Main Contributions}
+	
+	The main contributions of this work are: the implementation of a complete image processing and classification pipeline, the adaptation of a ResNet-50 architecture through transfer learning, and the rigorous comparative analysis of the methods studied.
+	
+	\section*{Future Directions}
+	
+	Future work could explore more recent architectures, extend the approach to object detection tasks, or integrate explainability mechanisms to better interpret model decisions \cite{goodfellow2016}.
+	
+	The theoretical foundations of this work draw on the seminal contributions of
+	LeCun et al. \cite{lecun1998}, Rumelhart et al. \cite{rumelhart1986}, and the
+	comprehensive overviews provided by Schmidhuber \cite{schmidhuber2015} and
+	Goodfellow et al. \cite{goodfellow2016}. Classical machine learning methods,
+	including support vector machines \cite{cortes1995} and random forests
+	\cite{breiman2001}, serve as baseline references, while Vapnik \cite{vapnik1995}
+	provides the statistical learning framework. The deep learning architectures
+	studied include AlexNet \cite{krizhevsky2012}, VGGNet \cite{simonyan2014},
+	InceptionNet \cite{szegedy2015}, ResNet \cite{he2016}, DenseNet \cite{huang2017},
+	Xception \cite{chollet2017}, MobileNet \cite{howard2017}, MobileNetV2
+	\cite{sandler2018}, EfficientNet \cite{tan2019}, and the Vision Transformer
+	\cite{dosovitskiy2020}, with attention mechanisms rooted in the work of Vaswani
+	et al. \cite{vaswani2017}. Representation and transfer learning are addressed
+	by Bengio et al. \cite{bengio2013}, Pan and Yang \cite{pan2010}, and Yosinski
+	et al. \cite{yosinski2014}. Training techniques including batch normalization
+	\cite{ioffe2015}, dropout \cite{srivastava2014}, layer normalization \cite{ba2016},
+	weight initialization \cite{glorot2010}, the Adam optimizer \cite{kingma2014},
+	and cosine learning rate scheduling \cite{loshchilov2016} were systematically
+	applied. The ImageNet benchmark \cite{deng2009, russakovsky2015} and data
+	augmentation strategies \cite{shorten2019} were used for evaluation, alongside
+	semantic segmentation baselines from Long et al. \cite{long2015} and object
+	detection from Girshick et al. \cite{girshick2014}. Network visualization is
+	discussed in Zeiler and Fergus \cite{zeiler2014}, and the Network-in-Network
+	concept is drawn from Lin et al. \cite{lin2013}, with large-scale weakly
+	supervised pretraining referenced from Mahajan et al. \cite{mahajan2018}.
+	Pattern recognition fundamentals follow Bishop \cite{bishop2006}, and the
+	NIN architecture \cite{lin2013} completes the survey of convolutional designs.
+	
+	% ==========================
+	% Appendices
+	% ==========================
+	\clearpage
+	\pagestyle{main}
+	
+	\noindent
+	\begin{minipage}[c][\textheight][c]{\textwidth}
+		\centering
+		
+		\vspace*{-6cm} % control here (try -1.5cm to -3cm)
+		
+		\CustomIntro{;}{
+			\TitleWord{A}{PPENDICES}
+		}
+		
+	\end{minipage}
+	
+	\addcontentsline{toc}{section}{Appendices}
+	\markboth{Appendices}{}
+	
+	% ==========================
+	% Appendix A -- Numerical Validation
+	% ==========================
+	
+	\CustomAnnexeIntro{A}{
+		\TitleWord{N}{UMERICAL} \TitleWord{V}{ALIDATION}
+	}
+	
+	\setcounter{chapter}{1} % only for internal counters (equations, figures...)
+	\setcounter{figure}{0}   % add this line
+	\setcounter{table}{0}    % and this one too
+	\addcontentsline{toc}{chapter}{Appendix A -- Numerical Validation}
+	
+	\markboth{Numerical Validation}{}
+	\label{ann:A}
+	
+	\AnnexeHeader
+	
+	\section{Hardware and Software Environment}
+	
+	The experiments were conducted on a machine equipped with an Intel Core i7 processor and an NVIDIA GTX 1080 graphics card. The operating system used is Ubuntu 22.04, and the deep learning framework is PyTorch version 2.0.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Experimental environment configuration.}
+		\label{tab:env}
+		\begin{tabular}{lc}
+			\toprule
+			\textbf{Component} & \textbf{Specification} \\
+			\midrule
+			Processor  & Intel Core i7-10700 \\
+			RAM        & 32 GB DDR4 \\
+			GPU        & NVIDIA GTX 1080 (8 GB) \\
+			Framework  & PyTorch 2.0 \\
+			Language   & Python 3.10 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\section{Hyperparameters}
+	
+	The following table summarizes all hyperparameters used during the training phase of the proposed model.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Training hyperparameters of the adapted ResNet-50 model.}
+		\label{tab:hyperparam}
+		\begin{tabular}{lc}
+			\toprule
+			\textbf{Hyperparameter} & \textbf{Value} \\
+			\midrule
+			Initial learning rate      & $10^{-3}$ \\
+			Optimizer                  & Adam \\
+			Batch size                 & 32 \\
+			Number of epochs           & 50 \\
+			Regularization ($\lambda$) & $10^{-4}$ \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\section{Training Pipeline Illustration}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.6\textwidth]{figure4.png}
+		\caption{Illustration of the training pipeline implemented in PyTorch.}
+		\label{fig:code}
+	\end{figure}
+	
+	% ==========================
+	% Bibliography
+	% ==========================
+	\clearpage
+	\pagestyle{biblio}
+	\CustomBibliography
+	\phantomsection
+	\addcontentsline{toc}{chapter}{Bibliography}
+	
+	\noindent\small Page references where each publication is cited are indicated by
+	\tikz[baseline=(n.base)]{
+		\node[
+		inner sep=2pt,
+		outer sep=0pt,
+		fill=gray!20,
+		draw=gray!55,
+		line width=0.6pt,
+		font=\bfseries\footnotesize,
+		rounded corners=1.5pt
+		] (n) {\textcolor{black}{\textbullet}};
+	}\,.
+	\vspace{6pt}
+	
+	\begingroup
+	\renewcommand{\chapter}[2]{}%
+	\begin{thebibliography}{99}
+		
+		\bibitem{lecun2015}
+		Y. LeCun, Y. Bengio, G. Hinton,
+		\textit{Deep Learning},
+		Nature, Vol. 521, pp. 436--444, 2015.
+		
+		\bibitem{goodfellow2016}
+		I. Goodfellow, Y. Bengio, A. Courville,
+		\textit{Deep Learning},
+		MIT Press, Cambridge, 2016.
+		
+		\bibitem{bengio2013}
+		Y. Bengio, A. Courville, P. Vincent,
+		\textit{Representation Learning: A Review and New Perspectives},
+		IEEE Transactions on Pattern Analysis and Machine Intelligence,
+		Vol. 35, No. 8, pp. 1798--1828, 2013.
+		
+		\bibitem{bishop2006}
+		C. M. Bishop,
+		\textit{Pattern Recognition and Machine Learning},
+		Springer, New York, 2006.
+		
+		\bibitem{simonyan2014}
+		K. Simonyan, A. Zisserman,
+		\textit{Very Deep Convolutional Networks for Large-Scale Image Recognition},
+		arXiv preprint arXiv:1409.1556, 2014.
+		
+		\bibitem{he2016}
+		K. He, X. Zhang, S. Ren, J. Sun,
+		\textit{Deep Residual Learning for Image Recognition},
+		Proceedings of CVPR, pp. 770--778, 2016.
+		
+		\bibitem{krizhevsky2012}
+		A. Krizhevsky, I. Sutskever, G. E. Hinton,
+		\textit{ImageNet Classification with Deep Convolutional Neural Networks},
+		Advances in Neural Information Processing Systems, Vol. 25, 2012.
+		
+		\bibitem{tan2019}
+		M. Tan, Q. V. Le,
+		\textit{EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks},
+		Proceedings of ICML, pp. 6105--6114, 2019.
+		
+		\bibitem{vaswani2017}
+		A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, L. Kaiser, I. Polosukhin,
+		\textit{Attention Is All You Need},
+		Advances in Neural Information Processing Systems, Vol. 30, pp. 5998--6008, 2017.
+		
+		\bibitem{dosovitskiy2020}
+		A. Dosovitskiy, L. Beyer, A. Kolesnikov, D. Weissenborn, X. Zhai, T. Unterthiner, M. Dehghani,
+		\textit{An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale},
+		International Conference on Learning Representations (ICLR), 2021.
+		
+		\bibitem{szegedy2015}
+		C. Szegedy, W. Liu, Y. Jia, P. Sermanet, S. Reed, D. Anguelov, D. Erhan, V. Vanhoucke, A. Rabinovich,
+		\textit{Going Deeper with Convolutions},
+		Proceedings of CVPR, pp. 1--9, 2015.
+		
+		\bibitem{huang2017}
+		G. Huang, Z. Liu, L. van der Maaten, K. Q. Weinberger,
+		\textit{Densely Connected Convolutional Networks},
+		Proceedings of CVPR, pp. 4700--4708, 2017.
+		
+		\bibitem{srivastava2014}
+		N. Srivastava, G. Hinton, A. Krizhevsky, I. Sutskever, R. Salakhutdinov,
+		\textit{Dropout: A Simple Way to Prevent Neural Networks from Overfitting},
+		Journal of Machine Learning Research, Vol. 15, No. 1, pp. 1929--1958, 2014.
+		
+		\bibitem{ioffe2015}
+		S. Ioffe, C. Szegedy,
+		\textit{Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift},
+		Proceedings of ICML, pp. 448--456, 2015.
+		
+		\bibitem{kingma2014}
+		D. P. Kingma, J. Ba,
+		\textit{Adam: A Method for Stochastic Optimization},
+		International Conference on Learning Representations (ICLR), 2015.
+		
+		\bibitem{rumelhart1986}
+		D. E. Rumelhart, G. E. Hinton, R. J. Williams,
+		\textit{Learning Representations by Back-Propagating Errors},
+		Nature, Vol. 323, pp. 533--536, 1986.
+		
+		\bibitem{lecun1998}
+		Y. LeCun, L. Bottou, Y. Bengio, P. Haffner,
+		\textit{Gradient-Based Learning Applied to Document Recognition},
+		Proceedings of the IEEE, Vol. 86, No. 11, pp. 2278--2324, 1998.
+		
+		\bibitem{deng2009}
+		J. Deng, W. Dong, R. Socher, L. J. Li, K. Li, L. Fei-Fei,
+		\textit{ImageNet: A Large-Scale Hierarchical Image Database},
+		Proceedings of CVPR, pp. 248--255, 2009.
+		
+		\bibitem{russakovsky2015}
+		O. Russakovsky, J. Deng, H. Su, J. Krause, S. Satheesh, S. Ma, Z. Huang, A. Karpathy, A. Khosla, M. Bernstein, A. C. Berg, L. Fei-Fei,
+		\textit{ImageNet Large Scale Visual Recognition Challenge},
+		International Journal of Computer Vision, Vol. 115, No. 3, pp. 211--252, 2015.
+		
+		\bibitem{zeiler2014}
+		M. D. Zeiler, R. Fergus,
+		\textit{Visualizing and Understanding Convolutional Networks},
+		European Conference on Computer Vision (ECCV), pp. 818--833, 2014.
+		
+		\bibitem{girshick2014}
+		R. Girshick, J. Donahue, T. Darrell, J. Malik,
+		\textit{Rich Feature Hierarchies for Accurate Object Detection and Semantic Segmentation},
+		Proceedings of CVPR, pp. 580--587, 2014.
+		
+		\bibitem{vapnik1995}
+		V. N. Vapnik,
+		\textit{The Nature of Statistical Learning Theory},
+		Springer, New York, 1995.
+		
+		\bibitem{howard2017}
+		A. G. Howard et al.,
+		\textit{MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications},
+		arXiv preprint arXiv:1704.04861, 2017.
+		
+		\bibitem{sandler2018}
+		M. Sandler, A. Howard, M. Zhu, A. Zhmoginov, L.-C. Chen,
+		\textit{MobileNetV2: Inverted Residuals and Linear Bottlenecks},
+		Proceedings of CVPR, pp. 4510--4520, 2018.
+		
+		\bibitem{loshchilov2016}
+		I. Loshchilov, F. Hutter,
+		\textit{SGDR: Stochastic Gradient Descent with Warm Restarts},
+		International Conference on Learning Representations (ICLR), 2017.
+		
+		\bibitem{glorot2010}
+		X. Glorot, Y. Bengio,
+		\textit{Understanding the Difficulty of Training Deep Feedforward Neural Networks},
+		Proceedings of AISTATS, pp. 249--256, 2010.
+		
+		\bibitem{ba2016}
+		J. L. Ba, J. R. Kiros, G. E. Hinton,
+		\textit{Layer Normalization},
+		arXiv preprint arXiv:1607.06450, 2016.
+		
+		\bibitem{pan2010}
+		S. J. Pan, Q. Yang,
+		\textit{A Survey on Transfer Learning},
+		IEEE Transactions on Knowledge and Data Engineering, Vol. 22, No. 10, pp. 1345--1359, 2010.
+		
+		\bibitem{yosinski2014}
+		J. Yosinski, J. Clune, Y. Bengio, H. Lipson,
+		\textit{How Transferable Are Features in Deep Neural Networks?},
+		Advances in Neural Information Processing Systems, Vol. 27, 2014.
+		
+		\bibitem{long2015}
+		J. Long, E. Shelhamer, T. Darrell,
+		\textit{Fully Convolutional Networks for Semantic Segmentation},
+		Proceedings of CVPR, pp. 3431--3440, 2015.
+		
+		\bibitem{mahajan2018}
+		D. Mahajan et al.,
+		\textit{Exploring the Limits of Weakly Supervised Pretraining},
+		Proceedings of ECCV, pp. 181--196, 2018.
+		
+		\bibitem{shorten2019}
+		C. Shorten, T. M. Khoshgoftaar,
+		\textit{A Survey on Image Data Augmentation for Deep Learning},
+		Journal of Big Data, Vol. 6, Article 60, 2019.
+		
+		\bibitem{schmidhuber2015}
+		J. Schmidhuber,
+		\textit{Deep Learning in Neural Networks: An Overview},
+		Neural Networks, Vol. 61, pp. 85--117, 2015.
+		
+		\bibitem{cortes1995}
+		C. Cortes, V. Vapnik,
+		\textit{Support-Vector Networks},
+		Machine Learning, Vol. 20, No. 3, pp. 273--297, 1995.
+		
+		\bibitem{breiman2001}
+		L. Breiman,
+		\textit{Random Forests},
+		Machine Learning, Vol. 45, No. 1, pp. 5--32, 2001.
+		
+		\bibitem{chollet2017}
+		F. Chollet,
+		\textit{Xception: Deep Learning with Depthwise Separable Convolutions},
+		Proceedings of CVPR, pp. 1251--1258, 2017.
+		
+		\bibitem{lin2013}
+		M. Lin, Q. Chen, S. Yan,
+		\textit{Network in Network},
+		arXiv preprint arXiv:1312.4400, 2013.
+		
+	\end{thebibliography}
+	\endgroup
+	
+\end{document}
